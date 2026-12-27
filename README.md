@@ -14,7 +14,9 @@ cmake -S . -B build/cmake -DCMAKE_PREFIX_PATH="/path/to/qt-kit"
 cmake --build build/cmake --target apptest_button
 ```
 
-CMake generates a Material Symbols font subset from the QML sources and updates it when they change. Set `-DM3_USE_SYMBOLS_SUBSET=OFF` at configure time to use the full font and skip the Python step.
+CMake generates a Material Symbols font subset from the QML sources and updates it when they change. 
+
+Set `-DM3_USE_SYMBOLS_SUBSET=OFF` at configure time to use the full font and skip the Python step.
 
 ## License
 
