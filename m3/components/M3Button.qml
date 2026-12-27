@@ -1,0 +1,143 @@
+import QtQuick
+import QtQuick.Templates as T
+import m3
+
+T.Button {
+    id: root
+
+    enum Variant { Filled, Reveal }
+    enum Shape { Round, Square }
+    enum GroupPosition { Single, Leading, Middle, Trailing }
+
+    property int variant: M3Button.Filled
+    property int shape: M3Button.Round
+    readonly property m3TextStyle labelStyle: M3Typography.baseline.labelLarge
+    property int groupPosition: M3Button.Single
+    property string iconGlyph: ""
+    property bool iconFilled: false
+    property bool showIcon: true
+    property bool showText: true
+    property bool selected: checked
+
+    readonly property bool revealing: variant === M3Button.Reveal && (hovered || visualFocus)
+    readonly property bool hasLabel: text.length > 0
+    readonly property bool hasGlyph: showIcon && iconGlyph.length > 0
+    property real revealProgress: revealing ? 1 : 0
+    readonly property real revealAmount: Math.max(0, Math.min(1, revealProgress))
+    readonly property real labelAmount: !hasLabel ? 0
+                                       : showText ? 1 : hasGlyph ? revealAmount : 0
+    readonly property real glyphAmount: !hasGlyph ? 0
+                                       : variant !== M3Button.Reveal || !showText || !hasLabel ? 1 : revealAmount
+    readonly property bool labelVisible: labelAmount > 0
+    readonly property bool glyphVisible: glyphAmount > 0
+    readonly property color foreground: variant === M3Button.Reveal ? M3Palette.onSurfaceVariant
+                                       : selected ? M3Palette.onSecondary : M3Palette.onPrimary
+
+    implicitHeight: M3Tokens.button.height
+    implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
+    padding: 0
+    verticalPadding: M3Tokens.spacing.space75
+    horizontalPadding: M3Tokens.spacing.space150 * labelAmount
+    hoverEnabled: true
+
+    font: labelStyle.font
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: MotionTokens.standard.fastSpatial.duration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MotionTokens.standard.fastSpatial.curve
+        }
+    }
+
+    contentItem: Item {
+        implicitWidth: contents.implicitWidth
+        implicitHeight: Math.max(root.labelStyle.lineHeight, label.implicitHeight,
+                                 root.hasGlyph ? M3Tokens.button.iconSize : 0)
+        clip: true
+
+        Row {
+            id: contents
+            anchors.centerIn: parent
+            spacing: M3Tokens.spacing.space50 * Math.min(root.glyphAmount, root.labelAmount)
+
+            Item {
+                width: glyph.implicitWidth * root.glyphAmount
+                height: root.availableHeight
+                opacity: root.glyphAmount
+                clip: true
+
+                M3Symbol {
+                    id: glyph
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.iconGlyph
+                    font.pixelSize: M3Tokens.button.iconSize
+                    filled: root.iconFilled
+                    color: root.foreground
+                }
+            }
+
+            Item {
+                width: label.implicitWidth * root.labelAmount
+                height: root.availableHeight
+                opacity: root.labelAmount
+                clip: true
+
+                Text {
+                    id: label
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.text
+                    font: root.font
+                    color: root.foreground
+                }
+            }
+        }
+    }
+
+    background: Rectangle {
+        readonly property real roundCorner: M3Tokens.fullCorner(height)
+        readonly property real singleCorner: root.pressed ? M3Tokens.shape.small
+                : (root.shape === M3Button.Square) !== root.selected ? M3Tokens.shape.medium : roundCorner
+        property real leftCorner: root.groupPosition === M3Button.Single ? singleCorner
+                                  : root.pressed || root.groupPosition === M3Button.Leading ? roundCorner : M3Tokens.shape.extraSmall
+        property real rightCorner: root.groupPosition === M3Button.Single ? singleCorner
+                                   : root.pressed || root.groupPosition === M3Button.Trailing ? roundCorner : M3Tokens.shape.extraSmall
+        topLeftRadius: leftCorner
+        bottomLeftRadius: leftCorner
+        topRightRadius: rightCorner
+        bottomRightRadius: rightCorner
+        readonly property color revealColor: M3Palette.secondaryContainer
+        property real fillOpacity: root.hovered ? 1 : 0
+        color: root.variant === M3Button.Reveal
+                ? Qt.rgba(revealColor.r, revealColor.g, revealColor.b, revealColor.a * fillOpacity)
+                : root.selected ? M3Palette.secondary : M3Palette.primary
+
+        M3PressRipple {
+            sourceItem: root
+            pressed: root.pressed
+            rippleColor: root.variant === M3Button.Reveal && root.hovered
+                            ? M3Palette.onSecondaryContainer : root.foreground
+        }
+
+        Behavior on fillOpacity {
+            enabled: root.variant === M3Button.Reveal
+            NumberAnimation { duration: MotionTokens.expressive.fastEffects.duration }
+        }
+
+        Behavior on leftCorner {
+            NumberAnimation {
+                duration: MotionTokens.expressive.fastSpatial.duration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+            }
+        }
+
+        Behavior on rightCorner {
+            NumberAnimation {
+                duration: MotionTokens.expressive.fastSpatial.duration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+            }
+        }
+    }
+}
