@@ -18,6 +18,7 @@ T.Button {
     property bool showIcon: true
     property bool showText: true
     property bool selected: checked
+    property bool tooltipDismissed: false
 
     property bool tooltipEnabled: false
     property string tooltipText: ""
@@ -58,12 +59,23 @@ T.Button {
         }
     }
 
+    onPressedChanged: {
+        if (pressed)
+            tooltipDismissed = true
+    }
+
+    onHoveredChanged: {
+        if (!hovered)
+            tooltipDismissed = false
+    }
+
     M3PlainTooltip {
         parent: root
         type: root.tooltipType
         text: root.tooltipText
         visible: root.tooltipEnabled && root.enabled && root.hovered
-                 && !root.pressed && root.tooltipText.length > 0
+                 && !root.pressed && !root.tooltipDismissed
+                 && root.tooltipText.length > 0
     }
 
     contentItem: Item {
