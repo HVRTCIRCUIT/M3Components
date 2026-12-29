@@ -95,6 +95,7 @@ set(m3_qml_files
     components/M3Slider.qml
     components/M3Switch.qml
     components/M3Toolbar.qml
+    components/M3ToolbarButton.qml
     components/M3PlainTooltip.qml
 )
 

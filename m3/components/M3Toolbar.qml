@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Templates as T
 import m3
@@ -12,17 +14,20 @@ T.Control {
     property int configuration: M3Toolbar.Floating
     property int orientation: M3Toolbar.Vertical
     property int colorVariant: M3Toolbar.Standard
-    property var actions: []
+    default property list<M3ToolbarButton> buttons
 
     readonly property bool vertical: orientation === M3Toolbar.Vertical
     readonly property color foreground: colorVariant === M3Toolbar.Vibrant
                                         ? M3Palette.onPrimaryContainer : M3Palette.onSurfaceVariant
 
-    implicitWidth: implicitContentWidth + leftPadding + rightPadding
-    implicitHeight: implicitContentHeight + topPadding + bottomPadding
+    readonly property int targetHorizontalPadding: vertical ? 8 : 4
+    readonly property int targetVerticalPadding: vertical ? 4 : 8
 
-    horizontalPadding: vertical ? 8 : 4
-    verticalPadding: vertical ? 4 : 8
+    implicitWidth: implicitContentWidth + 2 * targetHorizontalPadding
+    implicitHeight: implicitContentHeight + 2 * targetVerticalPadding
+
+    horizontalPadding: targetHorizontalPadding
+    verticalPadding: targetVerticalPadding
 
     readonly property point firstButtonCenter: Qt.point(leftPadding + 20, topPadding + 20)
 
@@ -32,33 +37,74 @@ T.Control {
     }
 
     contentItem: Grid {
-        columns: root.vertical ? 1 : Math.max(1, buttons.count)
+        columns: root.vertical ? 1 : Math.max(1, frames.count)
         spacing: 2
 
+        move: Transition {
+            NumberAnimation {
+                properties: "x,y"
+                duration: MotionTokens.expressive.fastSpatial.duration
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+            }
+        }
+
         Repeater {
-            id: buttons
-            model: root.actions
+            id: frames
+            model: root.buttons
 
             delegate: Item {
-                required property var modelData
+                id: frame
+                required property M3ToolbarButton modelData
                 width: 40
                 height: 40
 
-                M3Button {
-                    anchors.centerIn: parent
-                    width: 32
-                    height: 32
-                    variant: M3Button.Transparent
-                    foreground: root.foreground
-                    showText: false
-                    iconGlyph: modelData.iconGlyph
-                    onClicked: {
-                        if (typeof modelData.trigger === "function")
-                            modelData.trigger()
+                Binding {
+                    target: frame.modelData
+                    property: "parent"
+                    value: frame
+                }
 
-                    }
+                Binding {
+                    target: frame.modelData
+                    property: "foreground"
+                    value: root.foreground
                 }
             }
         }
     }
+
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: MotionTokens.expressive.fastSpatial.duration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+        }
+    }
+
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: MotionTokens.expressive.fastSpatial.duration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+        }
+    }
+
+    Behavior on horizontalPadding {
+        NumberAnimation {
+            duration: MotionTokens.expressive.fastSpatial.duration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+        }
+    }
+
+    Behavior on verticalPadding {
+        NumberAnimation {
+            duration: MotionTokens.expressive.fastSpatial.duration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: MotionTokens.expressive.fastSpatial.curve
+        }
+    }
+
+
 }

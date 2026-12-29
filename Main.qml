@@ -133,10 +133,6 @@ ApplicationWindow {
             M3Button {
                 text: qsTr("32 px")
                 iconGlyph: ""
-                tooltipEnabled: true
-                tooltipType: M3PlainTooltip.Multiline
-                tooltipText: "Fit Imageggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
-
             }
 
             M3Button {
@@ -176,15 +172,27 @@ ApplicationWindow {
         }
 
         M3Toolbar {
+            id: demoToolbar
             Layout.alignment: Qt.AlignHCenter
 
             orientation: M3Toolbar.Horizontal
             colorVariant: M3Toolbar.Standard
-            actions: [
-                { iconGlyph: "" },
-                { iconGlyph: "" },
-                { iconGlyph: "" },
-            ]
+
+            M3ToolbarButton {
+                iconGlyph: ""
+                tooltipEnabled: true
+                tooltipText: qsTr("Switch orientation")
+                onClicked: demoToolbar.orientation = demoToolbar.vertical
+                           ? M3Toolbar.Horizontal : M3Toolbar.Vertical
+            }
+
+            M3ToolbarButton {
+                iconGlyph: ""
+                tooltipEnabled: true
+                tooltipText: qsTr("Switch color variant")
+                onClicked: demoToolbar.colorVariant = demoToolbar.colorVariant === M3Toolbar.Standard
+                           ? M3Toolbar.Vibrant : M3Toolbar.Standard
+            }
         }
 
         M3SplitButton {
