@@ -69,6 +69,7 @@ T.Control {
                     target: frame.modelData
                     property: "foreground"
                     value: root.foreground
+                    when: !frame.modelData.transparentChecked
                 }
             }
         }

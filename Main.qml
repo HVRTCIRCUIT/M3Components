@@ -159,6 +159,7 @@ ApplicationWindow {
             M3Button {
                 variant: M3Button.Transparent
                 iconGlyph: ""
+                checkable: true
             }
         }
 
@@ -192,6 +193,14 @@ ApplicationWindow {
                 tooltipText: qsTr("Switch color variant")
                 onClicked: demoToolbar.colorVariant = demoToolbar.colorVariant === M3Toolbar.Standard
                            ? M3Toolbar.Vibrant : M3Toolbar.Standard
+            }
+
+            M3ToolbarButton {
+                checkable: true
+                iconGlyph: ""
+                iconFilled: checked
+                tooltipEnabled: true
+                tooltipText: qsTr("Show Original")
             }
         }
 

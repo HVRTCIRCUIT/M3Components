@@ -37,7 +37,9 @@ T.Button {
                                        || !hasLabel ? 1 : revealAmount
     readonly property bool labelVisible: labelAmount > 0
     readonly property bool glyphVisible: glyphAmount > 0
-    property color foreground: variant === M3Button.Reveal || variant === M3Button.Transparent
+    readonly property bool transparentChecked: variant === M3Button.Transparent && checkable && checked
+    property color foreground: transparentChecked ? M3Palette.onPrimary
+                                                                    : variant === M3Button.Reveal || variant === M3Button.Transparent
                                                                     ? M3Palette.onSurfaceVariant
                                                                     : selected
                                                                     ? M3Palette.onSecondary : M3Palette.onPrimary
@@ -123,21 +125,24 @@ T.Button {
     }
 
     background: Rectangle {
+        id: surface
+
         readonly property real roundCorner: M3Tokens.fullCorner(height)
-        readonly property real singleCorner: root.variant === M3Button.Transparent
-                                                            ? (root.pressed ? M3Tokens.shape.small : roundCorner)
-                                                            : root.pressed ? M3Tokens.shape.small
+        readonly property real singleCorner: root.pressed ? M3Tokens.shape.small
+                                                            : root.variant === M3Button.Transparent
+                                                            ? (root.transparentChecked ? M3Tokens.shape.medium : roundCorner)
                                                             : (root.shape === M3Button.Square) !== root.selected
                                                             ? M3Tokens.shape.medium : roundCorner
+        readonly property bool useSingleCorner: root.groupPosition === M3Button.Single
+                                                || (root.variant === M3Button.Transparent && root.checkable)
 
-        property real leftCorner: root.groupPosition === M3Button.Single ? singleCorner
+        property real leftCorner: useSingleCorner ? singleCorner
                                 : root.pressed
                                 || root.groupPosition === M3Button.Leading
                                 ? roundCorner
                                 : M3Tokens.shape.extraSmall
 
-        property real rightCorner: root.groupPosition === M3Button.Single
-                                ? singleCorner
+        property real rightCorner: useSingleCorner ? singleCorner
                                 : root.pressed
                                 || root.groupPosition === M3Button.Trailing
                                 ? roundCorner
@@ -148,12 +153,24 @@ T.Button {
         topRightRadius: rightCorner
         bottomRightRadius: rightCorner
         readonly property color revealColor: M3Palette.secondaryContainer
+        readonly property color transparentHoverColor: Qt.rgba(root.foreground.r, root.foreground.g,
+                                                               root.foreground.b, 0.08 * fillOpacity)
         property real fillOpacity: root.hovered ? 1 : 0
-        color: root.variant === M3Button.Transparent
-                                ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08 * fillOpacity)
+        color: root.transparentChecked ? M3Palette.primary
+                                : root.variant === M3Button.Transparent ? transparentHoverColor
                                 : root.variant === M3Button.Reveal
                                 ? Qt.rgba(revealColor.r, revealColor.g,revealColor.b, revealColor.a * fillOpacity)
                                 : root.selected ? M3Palette.secondary : M3Palette.primary
+
+        Rectangle {
+            anchors.fill: parent
+            visible: root.transparentChecked && surface.fillOpacity > 0
+            color: surface.transparentHoverColor
+            topLeftRadius: surface.topLeftRadius
+            bottomLeftRadius: surface.bottomLeftRadius
+            topRightRadius: surface.topRightRadius
+            bottomRightRadius: surface.bottomRightRadius
+        }
 
         M3PressRipple {
             sourceItem: root
