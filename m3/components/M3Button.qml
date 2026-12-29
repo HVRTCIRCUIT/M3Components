@@ -19,6 +19,10 @@ T.Button {
     property bool showText: true
     property bool selected: checked
 
+    property bool tooltipEnabled: false
+    property string tooltipText: ""
+    property int tooltipType: M3PlainTooltip.SingleLine
+
     readonly property bool revealing: variant === M3Button.Reveal && (hovered || visualFocus)
     readonly property bool hasLabel: text.length > 0
     readonly property bool hasGlyph: showIcon && iconGlyph.length > 0
@@ -52,6 +56,14 @@ T.Button {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: MotionTokens.standard.fastSpatial.curve
         }
+    }
+
+    M3PlainTooltip {
+        parent: root
+        type: root.tooltipType
+        text: root.tooltipText
+        visible: root.tooltipEnabled && root.enabled && root.hovered
+                 && !root.pressed && root.tooltipText.length > 0
     }
 
     contentItem: Item {

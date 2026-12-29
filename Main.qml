@@ -133,6 +133,10 @@ ApplicationWindow {
             M3Button {
                 text: qsTr("32 px")
                 iconGlyph: ""
+                tooltipEnabled: true
+                tooltipType: M3PlainTooltip.Multiline
+                tooltipText: "Fit Imageggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+
             }
 
             M3Button {
