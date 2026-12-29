@@ -39,7 +39,7 @@ ApplicationWindow {
                 }
 
                 Repeater {
-                    model: ["#FFB3B6", "#FFB869", "#97CBFF", "#F7ADFD", "#A0D57B", "#8BD8C1"]
+                    model: ["#FFB3B6", "#FFB869", "#97CBFF", "#F7ADFD", "#A0D57B", "#8BD8C1", "#6750A4"]
 
                     delegate: Button {
                         id: colorBtn
@@ -155,6 +155,11 @@ ApplicationWindow {
                 showText: false
                 variant: M3Button.Reveal
             }
+
+            M3Button {
+                variant: M3Button.Transparent
+                iconGlyph: ""
+            }
         }
 
         M3ButtonGroup {
@@ -164,6 +169,18 @@ ApplicationWindow {
 
         M3StepperButton {
             Layout.alignment: Qt.AlignHCenter
+        }
+
+        M3Toolbar {
+            Layout.alignment: Qt.AlignHCenter
+
+            orientation: M3Toolbar.Horizontal
+            colorVariant: M3Toolbar.Standard
+            actions: [
+                { iconGlyph: "" },
+                { iconGlyph: "" },
+                { iconGlyph: "" },
+            ]
         }
 
         M3SplitButton {

@@ -94,6 +94,7 @@ set(m3_qml_files
     components/M3LinearProgressIndicator.qml
     components/M3Slider.qml
     components/M3Switch.qml
+    components/M3Toolbar.qml
 )
 
 set(m3_symbols_font assets/fonts/MaterialSymbolsRounded-Variable.ttf)

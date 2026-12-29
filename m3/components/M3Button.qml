@@ -5,7 +5,7 @@ import m3
 T.Button {
     id: root
 
-    enum Variant { Filled, Reveal }
+    enum Variant { Filled, Reveal, Transparent }
     enum Shape { Round, Square }
     enum GroupPosition { Single, Leading, Middle, Trailing }
 
@@ -27,11 +27,15 @@ T.Button {
     readonly property real labelAmount: !hasLabel ? 0
                                        : showText ? 1 : hasGlyph ? revealAmount : 0
     readonly property real glyphAmount: !hasGlyph ? 0
-                                       : variant !== M3Button.Reveal || !showText || !hasLabel ? 1 : revealAmount
+                                       : variant !== M3Button.Reveal
+                                       || !showText
+                                       || !hasLabel ? 1 : revealAmount
     readonly property bool labelVisible: labelAmount > 0
     readonly property bool glyphVisible: glyphAmount > 0
-    readonly property color foreground: variant === M3Button.Reveal ? M3Palette.onSurfaceVariant
-                                       : selected ? M3Palette.onSecondary : M3Palette.onPrimary
+    property color foreground: variant === M3Button.Reveal || variant === M3Button.Transparent
+                                                                    ? M3Palette.onSurfaceVariant
+                                                                    : selected
+                                                                    ? M3Palette.onSecondary : M3Palette.onPrimary
 
     implicitHeight: M3Tokens.button.height
     implicitWidth: Math.max(implicitHeight, implicitContentWidth + leftPadding + rightPadding)
@@ -96,21 +100,36 @@ T.Button {
 
     background: Rectangle {
         readonly property real roundCorner: M3Tokens.fullCorner(height)
-        readonly property real singleCorner: root.pressed ? M3Tokens.shape.small
-                : (root.shape === M3Button.Square) !== root.selected ? M3Tokens.shape.medium : roundCorner
+        readonly property real singleCorner: root.variant === M3Button.Transparent
+                                                            ? (root.pressed ? M3Tokens.shape.small : roundCorner)
+                                                            : root.pressed ? M3Tokens.shape.small
+                                                            : (root.shape === M3Button.Square) !== root.selected
+                                                            ? M3Tokens.shape.medium : roundCorner
+
         property real leftCorner: root.groupPosition === M3Button.Single ? singleCorner
-                                  : root.pressed || root.groupPosition === M3Button.Leading ? roundCorner : M3Tokens.shape.extraSmall
-        property real rightCorner: root.groupPosition === M3Button.Single ? singleCorner
-                                   : root.pressed || root.groupPosition === M3Button.Trailing ? roundCorner : M3Tokens.shape.extraSmall
+                                : root.pressed
+                                || root.groupPosition === M3Button.Leading
+                                ? roundCorner
+                                : M3Tokens.shape.extraSmall
+
+        property real rightCorner: root.groupPosition === M3Button.Single
+                                ? singleCorner
+                                : root.pressed
+                                || root.groupPosition === M3Button.Trailing
+                                ? roundCorner
+                                : M3Tokens.shape.extraSmall
+
         topLeftRadius: leftCorner
         bottomLeftRadius: leftCorner
         topRightRadius: rightCorner
         bottomRightRadius: rightCorner
         readonly property color revealColor: M3Palette.secondaryContainer
         property real fillOpacity: root.hovered ? 1 : 0
-        color: root.variant === M3Button.Reveal
-                ? Qt.rgba(revealColor.r, revealColor.g, revealColor.b, revealColor.a * fillOpacity)
-                : root.selected ? M3Palette.secondary : M3Palette.primary
+        color: root.variant === M3Button.Transparent
+                                ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08 * fillOpacity)
+                                : root.variant === M3Button.Reveal
+                                ? Qt.rgba(revealColor.r, revealColor.g,revealColor.b, revealColor.a * fillOpacity)
+                                : root.selected ? M3Palette.secondary : M3Palette.primary
 
         M3PressRipple {
             sourceItem: root
@@ -120,7 +139,7 @@ T.Button {
         }
 
         Behavior on fillOpacity {
-            enabled: root.variant === M3Button.Reveal
+            enabled: root.variant === M3Button.Reveal || root.variant === M3Button.Transparent
             NumberAnimation { duration: MotionTokens.expressive.fastEffects.duration }
         }
 
