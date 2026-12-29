@@ -152,7 +152,8 @@ T.Button {
         bottomLeftRadius: leftCorner
         topRightRadius: rightCorner
         bottomRightRadius: rightCorner
-        readonly property color revealColor: M3Palette.secondaryContainer
+        readonly property color revealColor: Qt.rgba(root.foreground.r, root.foreground.g,
+                                                               root.foreground.b, 0.08 * fillOpacity)
         readonly property color transparentHoverColor: Qt.rgba(root.foreground.r, root.foreground.g,
                                                                root.foreground.b, 0.08 * fillOpacity)
         property real fillOpacity: root.hovered ? 1 : 0
